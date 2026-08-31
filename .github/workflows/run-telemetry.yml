@@ -1,0 +1,13 @@
+      - name: Rewrite .env for unique worker identity
+        run: |
+          # Ensure base .env exists
+          cp .env.example .env
+
+          # Inject unique WORKER_ID based on GitHub run number
+          awk -v run_id="${GITHUB_RUN_NUMBER}" \
+              'BEGIN{print "WORKER_ID=zenith-worker-" run_id}' >> .env
+
+          # Randomize LISTEN_PORT to avoid collisions
+          awk 'BEGIN{srand(); print "LISTEN_PORT=" int(9100+rand()*100)}' >> .env
+
+          echo "[+] Updated .env with dynamic WORKER_ID and LISTEN_PORT"
